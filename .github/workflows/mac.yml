@@ -37,3 +37,31 @@ jobs:
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: assets/*
+  publish:
+    needs: attest
+    if: github.repository == 'sugarbear91/PointDrop-macOS' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Mac v0.1.0-beta.1'
+    runs-on: macos-26
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      attestations: read
+    steps:
+      - name: Verify the tested artifacts and publish beta
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v0.1.0-beta.1
+          dmg=PointDrop-macOS-0.1.0-beta.1-universal.dmg
+          gh run download "$GITHUB_RUN_ID" --name mac-candidate --dir assets
+          cd assets
+          grep -Fx "Source commit: $GITHUB_SHA" BUILDINFO.txt
+          shasum -a 256 -c SHA256SUMS.txt
+          for file in "$dmg" BUILDINFO.txt SHA256SUMS.txt; do
+            gh attestation verify "$file" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/mac.yml" --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
+          gh api "repos/$GH_REPO/contents/docs/BETA.md?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > notes.md
+          if gh release view "$tag" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then exit 1; fi
+          gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "Point Drop for Mac · Universal Beta 1" --notes-file notes.md "$dmg" BUILDINFO.txt SHA256SUMS.txt

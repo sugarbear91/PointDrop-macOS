@@ -19,7 +19,7 @@ for arch in arm64 x86_64; do
 done
 binary="$app/Contents/MacOS/PointDrop"
 lipo -create "$temp/arm64" "$temp/x86_64" -output "$binary"
-lipo -verify_arch arm64 x86_64 "$binary"
+lipo "$binary" -verify_arch arm64 x86_64
 cp packaging/Info.plist "$app/Contents/"
 plutil -lint "$app/Contents/Info.plist"
 for n in 16 32 128 256 512; do
