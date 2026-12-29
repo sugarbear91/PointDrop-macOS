@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -64,5 +64,6 @@ jobs:
             gh attestation verify "$file" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/mac.yml" --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
           done
           gh api "repos/$GH_REPO/contents/docs/BETA.md?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > notes.md
-          if gh release view "$tag" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then exit 1; fi
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release already published"; exit 0; fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then exit 1; fi
           gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "Point Drop for Mac · Universal Beta 2" --notes-file notes.md "$dmg" BUILDINFO.txt SHA256SUMS.txt
