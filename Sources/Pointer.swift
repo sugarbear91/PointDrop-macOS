@@ -14,7 +14,25 @@ final class Pointer: ObservableObject {
         ("Grabbing",.closedHand),("Precision",.crosshair),("Unavailable",.operationNotAllowed),
         ("Copy",.dragCopy),("Horizontal resize",.resizeLeftRight),("Vertical resize",.resizeUpDown)
     ]
+    private var hiddenByUs = false
+    private var observers = [NSObjectProtocol]()
+    func restoreSystemPointer() {
+        if hiddenByUs {
+            hiddenByUs = false
+            NSCursor.unhide()
+        }
+    }
+    private func protectPointer() {
+        for event in [NSApplication.willResignActiveNotification, NSApplication.willTerminateNotification, NSApplication.willHideNotification, NSWindow.willCloseNotification] {
+            observers.append(NotificationCenter.default.addObserver(forName:event,object:nil,queue:.main) { [weak self] _ in
+                self?.restoreSystemPointer()
+            })
+        }
+    }
     func stop() {
+        restoreSystemPointer()
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
+        observers.removeAll()
         timer?.invalidate(); timer = nil
         panel?.orderOut(nil); panel = nil; pressedAt = nil; active = false
     }
@@ -58,7 +76,7 @@ final class Pointer: ObservableObject {
                 }?.0 ?? "Normal"
             }
             guard let (idle,hot) = lookup[self.role] ?? lookup["Normal"] else {
-                panel.orderOut(nil); self.pressedAt = nil; return
+                self.restoreSystemPointer(); panel.orderOut(nil); self.pressedAt = nil; return
             }
             var image = idle
             if reactive && library.selected.contains(self.role) && NSEvent.pressedMouseButtons & 1 != 0 {
@@ -70,7 +88,17 @@ final class Pointer: ObservableObject {
             self.view.image = image
             panel.setFrame(NSRect(x:p.x-hot.x,y:p.y+hot.y-image.size.height,width:image.size.width,height:image.size.height),display:true)
             if !panel.isVisible { panel.orderFrontRegardless() }
+            // Balance each hide with exactly one unhide. Never hide over another app.
+            let top = NSApp.isActive ? NSWindow.windowNumber(at:p,belowWindowWithWindowNumber:0) : -1
+            let target = top == panel.windowNumber ? NSWindow.windowNumber(at:p,belowWindowWithWindowNumber:top) : top
+            if NSApp.isActive, let editor = NSApp.mainWindow, editor.isVisible,
+               !editor.isMiniaturized, editor.contentLayoutRect.contains(editor.convertPoint(fromScreen:p)),
+               target == editor.windowNumber,
+               panel.isVisible, !NSApp.isHidden {
+                if !self.hiddenByUs { NSCursor.hide(); self.hiddenByUs = true }
+            } else { self.restoreSystemPointer() }
         }
+        protectPointer()
         timer = tick; RunLoop.main.add(tick,forMode:.common); active = true
     }
 }

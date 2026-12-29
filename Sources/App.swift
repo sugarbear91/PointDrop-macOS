@@ -72,7 +72,7 @@ struct RolesView: View {
             }.padding(.horizontal)
             Form {
                 Section("Desktop overlay") {
-                    Text("The Mac pointer stays visible. Recognized shapes use their assigned artwork. Other pointers fall back to Normal. Changes take effect when you apply again.").foregroundStyle(.secondary)
+                    Text("Other apps may show the Mac pointer alongside the overlay. Recognized shapes use their assigned artwork. Other pointers fall back to Normal. Changes take effect when you apply again.").foregroundStyle(.secondary)
                     ForEach(roles,id:\.self) { r in
                         Choose(s:s,title:r,key:Binding(get:{ s.library.assignments[r] ?? "" },set:{ value in
                             s.change { $0.assignments[r] = value.isEmpty ? nil : value }
@@ -137,7 +137,7 @@ struct ReactiveView: View {
                             })).toggleStyle(.checkbox)
                         }
                     }
-                    Text("Start again after editing. Point Drop samples button state during playback. The Mac pointer remains visible.").foregroundStyle(.secondary)
+                    Text("Start again after editing. Point Drop samples button state during playback. Other apps may also show the Mac pointer.").foregroundStyle(.secondary)
                 }
             }.formStyle(.grouped)
         }.padding(.top)
@@ -182,11 +182,28 @@ struct RootView: View {
         .alert("Point Drop",isPresented:Binding(get:{ s.error != nil },set:{ _ in s.error = nil })) {
             Button("OK") { s.error = nil }
         } message:{ Text(s.error ?? "") }
-        .onDisappear { pointer.stop() }
+
     }
 }
 #if !TESTING
+final class SessionDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+}
+struct SessionMenu: View {
+    @Environment(\.openWindow) private var openWindow
+    @ObservedObject var pointer: Pointer
+    var body: some View {
+        Button("Open Point Drop") {
+            openWindow(id:"studio")
+            NSApp.activate(ignoringOtherApps:true)
+        }
+        Button("Stop Overlay") { pointer.stop() }.disabled(!pointer.active)
+        Divider()
+        Button("Quit Point Drop") { pointer.stop(); NSApp.terminate(nil) }
+    }
+}
 @main struct PointDropApp: App {
+    @NSApplicationDelegateAdaptor(SessionDelegate.self) private var session
     @StateObject private var s = Studio()
     var body: some Scene {
         Window("Point Drop",id:"studio") {
@@ -205,6 +222,9 @@ struct RootView: View {
             CommandGroup(replacing:.undoRedo) {
                 Button("Undo Edit") { s.undo() }.keyboardShortcut("z").disabled(s.tab != .edit)
             }
+        }
+        MenuBarExtra("Point Drop",systemImage:"cursorarrow.rays") {
+            SessionMenu(pointer:s.pointer)
         }
     }
 }

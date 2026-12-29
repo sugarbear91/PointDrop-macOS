@@ -10,9 +10,9 @@
 
 ## Use it on the desktop
 
-In Cursor Roles, assign Normal and click Apply Roles. Move the mouse outside the editor. Minimize the window to keep it available. Use Stop Overlay, ⇧⌘K while Point Drop is active, or quit with ⌘Q. The overlay never changes Apple's cursor files. Quitting removes it without a restore tool.
+In Cursor Roles, assign Normal and click Apply Roles. Move the mouse outside the editor. Closing the editor keeps Point Drop running. Use the cursor icon in the menu bar to reopen the editor, stop the overlay or quit. Use Stop Overlay, ⇧⌘K while Point Drop is active, or quit with ⌘Q. The overlay never changes Apple's cursor files. Quitting removes it without a restore tool.
 
-The Mac pointer remains visible. The floating artwork ignores clicks. The app samples cursor appearance to recognize Normal, Link, Text, Grab, Grabbing, Precision, Unavailable, Copy and horizontal and vertical resize. Recognition can vary with display scale, custom applications and OS updates. Unknown shapes use Normal. Other roles are retained for portable exchange. Full-screen apps, secure screens, games and higher-level windows may obscure the artwork. Point sizes can differ from physical pixels on Retina displays.
+The eraser shows its diameter with a dark and light ring. The floating artwork ignores clicks. The app samples cursor appearance to recognize Normal, Link, Text, Grab, Grabbing, Precision, Unavailable, Copy and horizontal and vertical resize. Recognition can vary with display scale, custom applications and OS updates. Unknown shapes use Normal. Other roles are retained for portable exchange. Full-screen apps, secure screens, games and higher-level windows may obscure the artwork. Point sizes can differ from physical pixels on Retina displays.
 
 ## Reactive cursors
 
@@ -30,3 +30,5 @@ Image imports are limited to 20 megapixels. Master images fit within 1600 × 160
 ## Storage and removal
 
 Your library is stored in the app sandbox under ~/Library/Containers/io.github.sugarbear91.PointDrop/Data/Library/Application Support/PointDrop/Library.plist. Finder may show the container as Point Drop. Export backups before changing Macs. If the library cannot be decoded, the app leaves it in place and blocks saving. Quit and back up that file before attempting recovery. To uninstall, quit and move Point Drop.app to the Trash. Keep the container if you intend to reinstall.
+
+Point Drop hides the native pointer over its own editor while the overlay is visible. Other apps can still show the system cursor alongside the artwork. Quit Point Drop to end the session.

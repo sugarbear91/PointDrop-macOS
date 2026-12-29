@@ -14,6 +14,7 @@ struct Board: View {
 struct EditorCanvas: View {
     @ObservedObject var s: Studio
     let image: CGImage
+    @State private var hoverPoint: CGPoint?
     @State private var previous: CGPoint?
     @State private var panOrigin = CGSize.zero
     @State private var pinch = 1.0
@@ -45,8 +46,20 @@ struct EditorCanvas: View {
                 Image(systemName:"plus.circle.fill").symbolRenderingMode(.palette).foregroundStyle(.black,.yellow)
                     .font(.system(size:18)).shadow(radius:1)
                     .position(x:center.x+(point.x-0.5)*side,y:center.y+(point.y-0.5)*side)
+                if s.tool == .erase, let pt = hoverPoint {
+                    Circle().stroke(.black,lineWidth:3)
+                        .overlay(Circle().stroke(.white,lineWidth:1))
+                        .frame(width:s.brush,height:s.brush).position(pt)
+                        .allowsHitTesting(false).accessibilityHidden(true)
+                }
             }
             .contentShape(Rectangle()).clipped()
+            .onContinuousHover(coordinateSpace:.local) { phase in
+                switch phase {
+                case .active(let p): hoverPoint = p
+                case .ended: hoverPoint = nil
+                }
+            }
             .gesture(DragGesture(minimumDistance:0).onChanged { value in
                 let p = CGPoint(x:(value.location.x-origin.x)/scale,y:(value.location.y-origin.y)/scale)
                 let start = CGPoint(x:(value.startLocation.x-origin.x)/scale,y:(value.startLocation.y-origin.y)/scale)
@@ -65,6 +78,7 @@ struct EditorCanvas: View {
                 case .outline:
                     if previous == nil && image.bounds.contains(p) { s.points.append(p) }
                 case .erase:
+                    hoverPoint = value.location
                     if previous == nil { s.checkpoint() }
                     let r = s.brush/scale/2
                     let current = s.work?.image ?? image

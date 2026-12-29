@@ -16,7 +16,7 @@ Use a current GitHub CLI. Download the three release assets into an empty folder
 
 ```bash
 shasum -a 256 -c SHA256SUMS.txt
-gh attestation verify PointDrop-macOS-0.1.0-beta.1-universal.dmg --repo sugarbear91/PointDrop-macOS --signer-workflow sugarbear91/PointDrop-macOS/.github/workflows/mac.yml --source-ref refs/heads/main --source-digest "$(awk '/^Source commit:/{print $3}' BUILDINFO.txt)" --deny-self-hosted-runners
+gh attestation verify PointDrop-macOS-0.1.0-beta.2-universal.dmg --repo sugarbear91/PointDrop-macOS --signer-workflow sugarbear91/PointDrop-macOS/.github/workflows/mac.yml --source-ref refs/heads/main --source-digest "$(awk '/^Source commit:/{print $3}' BUILDINFO.txt)" --deny-self-hosted-runners
 ```
 
 Stop on failure. The attestation verifies the build origin and bytes. Check release notes for the level of desktop testing and Apple signing.

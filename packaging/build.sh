@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MACOSX_DEPLOYMENT_TARGET=13.0
-version=0.1.0-beta.1
+version=0.1.0-beta.2
 name=PointDrop-macOS-$version-universal.dmg
 mkdir -p out
 temp=$(mktemp -d)

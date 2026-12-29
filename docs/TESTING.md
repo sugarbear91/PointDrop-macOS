@@ -10,3 +10,6 @@ Record the build SHA, OS, CPU and display scaling. The CI runner is not a substi
 - [ ] Check Finder, Safari and text cursors. Test held GIF timing and button release, Mission Control, full screen, sleep/wake and multiple displays.
 - [ ] Verify clicks reach the foreground app, Stop and quit remove the overlay, and no global pointer settings change. Confirm no permission prompts for screen capture, Accessibility or keyboard monitoring.
 - [ ] Try corrupt or oversized files and verify earlier artwork is preserved. Uninstall and reinstall without erasing the library.
+- [ ] Check the Erase ring on black, white and transparent pixels. Vary brush size and zoom, then drag and undo.
+- [ ] Close the editor with the red button. Confirm the overlay stays active, reopen from the menu bar and stop it. Repeat with Reactive.
+- [ ] Check pointer visibility inside the editor, over the title bar, after switching apps and after quitting. The system pointer must always return.
