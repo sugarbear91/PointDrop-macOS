@@ -67,7 +67,8 @@ struct EditorCanvas: View {
                 case .erase:
                     if previous == nil { s.checkpoint() }
                     let r = s.brush/scale/2
-                    s.work?.image = image.edited { c in
+                    let current = s.work?.image ?? image
+                    s.work?.image = current.edited { c in
                         c.setBlendMode(.clear); c.setLineCap(.round); c.setLineWidth(r*2)
                         c.move(to:previous ?? p); c.addLine(to:p); c.strokePath()
                         c.fillEllipse(in:CGRect(x:p.x-r,y:p.y-r,width:2*r,height:2*r))

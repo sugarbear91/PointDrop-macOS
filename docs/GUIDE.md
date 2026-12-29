@@ -21,7 +21,7 @@ Save two images. In Reactive, choose a released cursor up to 96 px and a held cu
 ## Exchange and backup
 
 - Export PNG or Windows CUR from Create. CUR includes the click point. PNG contains the rendered artwork only.
-- Export a saved cursor as .pdrop or all saved artwork and assignments as .pdropset. Existing assignments win on import.
+- Export a saved cursor as .pdrop or all saved artwork and assignments as .pdropset. The cross-platform export limit is 500 editable cursors per collection. Larger libraries can still export individual cursors. Existing assignments win on import.
 - Export .pdropanime separately for the released image, frames, speed and reactive roles. Importing an animation asks before replacing an existing sequence.
 - Open or import a package with ⌘O. Imports never start the overlay. Packages include editable image pixels. Check them before sharing.
 

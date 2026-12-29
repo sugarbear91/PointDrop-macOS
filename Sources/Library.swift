@@ -57,7 +57,7 @@ struct Library: Codable {
     }
     func package(_ only: Item? = nil) throws -> Data {
         let list = only.map { [$0] } ?? items
-        guard !list.isEmpty, list.count <= 1000 else { throw Problem("Choose 1–1,000 cursors.") }
+        guard !list.isEmpty, list.count <= 500 else { throw Problem("Choose 1–500 cursors to share with Windows and Linux.") }
         var entries = [String:Data](), info = [String:Meta]()
         var pixels = 0
         for item in list {

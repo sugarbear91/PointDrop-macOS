@@ -3,6 +3,8 @@ import ImageIO
 import UniformTypeIdentifiers
 import CoreImage
 
+private let previewContext = CIContext()
+
 func readFile(_ url: URL) throws -> Data {
     let f = try FileHandle(forReadingFrom: url)
     defer { try? f.close() }
@@ -48,7 +50,7 @@ extension CGImage {
         let im = ctx.makeImage()!
         if detail && n <= 64 {
             let filtered = CIImage(cgImage:im).applyingFilter("CIUnsharpMask",parameters:[kCIInputRadiusKey:0.65,kCIInputIntensityKey:0.85])
-            return CIContext().createCGImage(filtered,from:im.bounds) ?? im
+            return previewContext.createCGImage(filtered,from:im.bounds) ?? im
         }
         return im
     }
