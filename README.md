@@ -1,2 +1,3 @@
-# PointDrop-macOS
-Create, edit and share custom cursors on macOS. Native offline editor, portable collections and reactive pointer overlays for Apple silicon and Intel Macs.
+# Point Drop for macOS
+
+Native cursor editor for macOS 13 or later. Under development. No public installer yet.

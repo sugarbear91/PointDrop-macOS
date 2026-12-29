@@ -1,0 +1,10 @@
+.DS_Store
+out/
+build/
+*.p12
+*.mobileprovision
+*.key
+*.p8
+*.dmg
+*.app/
+*.pdrop*
